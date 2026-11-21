@@ -28,11 +28,16 @@ lsp.config("rust-analyzer", {
             cargo = {
                 allFeatures = true,
             },
-            checkOnSave = {
-                command = "clippy"
-            },
+            checkOnSave = true,
         }
     }
+})
+
+vim.api.nvim_create_autocmd("FileType", {
+    pattern = "rust",
+    callback = function()
+        vim.lsp.enable("rust-analyzer")
+    end,
 })
 
 lsp.config("*", {

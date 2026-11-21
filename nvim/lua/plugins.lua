@@ -2,12 +2,13 @@ require("mason").setup()
 require("mason-lspconfig").setup({})
 require("fzf-lua").setup({})
 
--- require("nvim-treesitter.configs").setup({
---     highlight = {
---         enable = true,
---         additional_vim_regex_highlighting = false,
---     },
--- })
+require('nvim-treesitter').setup({})
+
+vim.api.nvim_create_autocmd('FileType', {
+  callback = function()
+      pcall(vim.treesitter.start)
+  end,
+})
 
 require("blink.cmp").setup({
     keymap = {
@@ -48,4 +49,17 @@ require("presence").setup({
 require("smear_cursor").setup({
     stiffness = 0.8,
     trailing_stiffness = 0.5,
+})
+
+vim.api.nvim_create_autocmd("User", {
+    pattern = "TSUpdate",
+    callback = function()
+        require("nvim-treesitter.parsers").crystal = {
+            install_info = {
+                url = "https://github.com/crystal-lang-tools/tree-sitter-crystal",
+                revision = "main",
+                queries = "queries/neovim",
+            },
+        }
+    end,
 })

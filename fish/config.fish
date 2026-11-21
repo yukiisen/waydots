@@ -13,7 +13,6 @@ end
 
 export XDG_SESSION_TYPE=wayland
 
-
 if status is-interactive
     if test $TMUX # could be "set -q TMUX"
         alias fzf="fzf --tmux"
@@ -21,10 +20,17 @@ if status is-interactive
 
     alias mpvsearch="mpv \$(find -maxdepth 4 | rg \"mp4|webm|mp3\" | kiri --gaps)"
     alias mpvlist="mpv \$(ls | kiri --gaps)"
-    alias fastfetch="fastfetch --structure-disabled CPU:GPU:Disk:Display:Theme:Icons:Cursor:Font:Locale:TerminalFont"
+    alias fastfetch="fastfetch --structure-disabled CPU:GPU:Display:Theme:Icons:Cursor:Font:Locale:TerminalFont"
 
+    fish_vi_key_bindings
 end
 
+function multicd
+    echo cd (string repeat -n (math (string length -- $argv[1]) - 1) ../)
+end
+abbr --add dotdot --regex '^\.\.+$' --function multicd
+
+alias msdf-atlas-gen="wine ~/Documents/apps/msdf-atlas-gen.exe"
 alias rcli="redis-cli"
 alias rtui="redis_tui"
 
@@ -46,7 +52,7 @@ alias todoi="nvim ~/Documents/Projects/todo.md"
 # alias videomode="adb shell input tap 300 400 & echo ok"
 
 # alias tap="adb shell input tap"
-# alias minput="adb shell input"
+alias minput="adb shell input"
 
 # alias mplay="adb shell media dispatch play & echo ok"
 # alias mpause="adb shell media dispatch pause & echo ok"
@@ -59,10 +65,18 @@ alias todoi="nvim ~/Documents/Projects/todo.md"
 # zoxide init
 zoxide init --cmd cd fish | source 
 
+set --export EDITOR nvim
+
 # current zig version
-set --export PATH ~/Documents/apps/zig/ $PATH
+# set --export PATH ~/Documents/apps/zig/ $PATH
+set --export PATH ~/Documents/apps/crystal/bin/ $PATH
 set --export PATH ~/Documents/apps/odin/ $PATH
+set --export PATH ~/Documents/apps/danser/ $PATH
 set --export PATH ~/.local/bin/ $PATH
+set --export PATH ~/.zvm/bin/ $PATH
+
+set --export DOTNET_ROOT $HOME/.dotnet
+set --export PATH $PATH:$DOTNET_ROOT:$DOTNET_ROOT/tools
 
 # Android Stuff
 set --export ANDROID_HOME $HOME/Android
@@ -100,5 +114,11 @@ function __complete_syncthing
 end
 complete -f -c syncthing -a "(__complete_syncthing)"
 
-# opencode
-fish_add_path /home/yuki/.opencode/bin
+
+# BEGIN opam configuration
+# This is useful if you're using opam as it adds:
+#   - the correct directories to the PATH
+#   - auto-completion for the opam binary
+# This section can be safely removed at any time if needed.
+test -r '/home/yuki/.opam/opam-init/init.fish' && source '/home/yuki/.opam/opam-init/init.fish' > /dev/null 2> /dev/null; or true
+# END opam configuration
