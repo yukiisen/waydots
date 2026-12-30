@@ -7,6 +7,9 @@
 
 #include "util.h"
 
+/* Print an error message and exit.  If fmt ends with ':', also append the
+ * current errno string (so callers can write die("open:") after a failed
+ * syscall). */
 void
 die(const char *fmt, ...) {
 	va_list ap;
@@ -25,6 +28,8 @@ die(const char *fmt, ...) {
 	exit(1);
 }
 
+/* calloc() that exits on allocation failure: dwl assumes allocations succeed
+ * and does not check every call site individually. */
 void *
 ecalloc(size_t nmemb, size_t size)
 {
@@ -35,6 +40,7 @@ ecalloc(size_t nmemb, size_t size)
 	return p;
 }
 
+/* Set O_NONBLOCK on an existing file descriptor; returns 0 on success. */
 int
 fd_set_nonblock(int fd) {
 	int flags = fcntl(fd, F_GETFL);

@@ -9,7 +9,7 @@ primarily in terms of functionality, and secondarily in terms of
 philosophy. Like [dwm], dwl is:
 
 - Easy to understand, hack on, and extend with patches
-- One C source file (or a very small number) configurable via `config.h`
+- Small, modular C codebase configured at runtime with a libconfig file
 - Tied to as few external dependencies as possible
 
 ## Getting Started:
@@ -35,6 +35,7 @@ dwl has the following dependencies:
 - wayland
 - wlroots (compiled with the libinput backend)
 - xkbcommon
+- libconfig
 - wayland-protocols (compile-time only)
 - pkg-config (compile-time only)
 
@@ -54,13 +55,37 @@ To enable XWayland, you should uncomment its flags in `config.mk`.
 
 ## Configuration
 
-All configuration is done by editing `config.h` and recompiling, in the same
-manner as [dwm]. There is no way to separately restart the window manager in
-Wayland without restarting the entire display server, so any changes will take
-effect the next time dwl is executed.
+dwl reads its configuration at runtime from a libconfig file. By default it
+looks for `$XDG_CONFIG_HOME/dwl/dwl.cfg`, falling back to
+`~/.config/dwl/dwl.cfg` when `XDG_CONFIG_HOME` is unset. A different file can
+be selected with `-c`. Copy `config.def.cfg` to that location to customize the
+appearance, layouts, monitor rules, client rules, keyboard/pointer settings and
+key/button bindings. Built-in defaults matching `config.def.cfg` are used for
+any settings not present in the file.
+
+Changes can be applied without restarting the compositor with the default
+`MODKEY|SHIFT+R` (`reloadconfig`) binding. The new file is parsed into temporary
+storage first; if parsing fails, the error is printed and the active
+configuration remains unchanged. Because configuration is loaded at runtime,
+there is no need to recompile when editing your config file.
 
 As in the [dwm] community, we encourage users to share patches they have
 created. Check out the [dwl-patches] repository!
+
+### Source layout
+
+The source is split by subsystem; `dwl.h` also contains a short introduction to
+the main wlroots concepts for readers new to wlroots:
+
+- `dwl.c` — entry point, compositor setup/teardown, event loop and shared state
+- `client.c` — xdg-shell client windows, focus, geometry and lifecycle
+- `layout.c` — tiling/floating/monocle layouts, tags and layout commands
+- `monitor.c` — outputs/monitors, output layout, rendering and output management
+- `input.c` — keyboard, pointer, cursor, seat, drag-and-drop and constraints
+- `layer.c` — layer-shell surfaces, idle inhibitors and session locking
+- `xwayland.c` — optional XWayland (X11) client support
+- `config.c` — libconfig parser, defaults, and runtime reload handling
+- `client.h` — small helpers abstracting xdg-shell vs. X11 differences
 
 ## Running dwl
 
@@ -73,10 +98,10 @@ otherwise you need to add yourself in the `seat` group and enable/start the
 seatd daemon.
 
 When dwl is run with no arguments, it will launch the server and begin handling
-any shortcuts configured in `config.h`. There is no status bar or other
-decoration initially; these are instead clients that can be run within the
-Wayland session. Do note that the default background color is grey. This can be
-modified in `config.h`.
+any shortcuts configured in the active config file. There is no status bar or
+other decoration initially; these are instead clients that can be run within
+the Wayland session. Do note that the default background color is grey. This can
+be modified with `appearance.rootcolor` in the config file.
 
 If you would like to run a script or command automatically at startup, you can
 specify the command using the `-s` option. This command will be executed as a

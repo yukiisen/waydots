@@ -1,8 +1,12 @@
 /*
- * Attempt to consolidate unavoidable suck into one file, away from dwl.c.  This
- * file is not meant to be pretty.  We use a .h file with static inline
- * functions instead of a separate .c module, or function pointers like sway, so
- * that they will simply compile out if the chosen #defines leave them unused.
+ * Small protocol-neutral helpers for Client objects.
+ *
+ * dwl supports both xdg-shell (native Wayland) and XWayland (X11) windows.
+ * The two protocols expose different structs and methods for many operations
+ * (title, app-id/class, resize, fullscreen, close, ...).  These static inline
+ * wrappers hide those `#ifdef XWAYLAND` differences behind one API so the rest
+ * of the compositor can treat every window the same way.  Keeping them inline
+ * also means unused helpers compile away completely.
  */
 
 /* Leave these functions first; they're used in the others */

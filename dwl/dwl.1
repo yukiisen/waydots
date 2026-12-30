@@ -8,6 +8,7 @@
 .Nm
 .Op Fl v
 .Op Fl d
+.Op Fl c Ar config
 .Op Fl s Ar startup command
 .Sh DESCRIPTION
 .Nm
@@ -29,6 +30,23 @@ option,
 enables full wlroots logging, including debug information.
 .Pp
 When given the
+.Fl c
+option,
+.Nm
+reads its runtime configuration from
+.Ar config
+instead of the default
+.Pa $XDG_CONFIG_HOME/dwl/dwl.cfg
+(or
+.Pa ~/.config/dwl/dwl.cfg
+when
+.Ev XDG_CONFIG_HOME
+is unset).
+The file uses libconfig syntax; see
+.Pa config.def.cfg
+for the schema and defaults.
+.Pp
+When given the
 .Fl s
 option,
 .Nm
@@ -39,10 +57,11 @@ When stopping, it sends
 .Dv SIGTERM
 to the child process group and waits for it to exit.
 .Pp
-Users are encouraged to customize
-.Nm
-by editing the sources, in particular
-.Pa config.h .
+Configuration is loaded at runtime and can be reloaded with the default
+Bind-Mod-Shift-r binding (action
+.Cm reloadconfig )
+without recompiling or restarting
+.Nm .
 The default key bindings are as follows:
 .Bl -tag -width 20n -offset indent -compact
 .It Mod-[1-9]
@@ -98,6 +117,8 @@ Move window to next monitor.
 .It Mod-Shift-q
 Quit
 .Nm .
+.It Mod-Shift-r
+Reload the runtime configuration file.
 .El
 These might differ depending on your keyboard layout.
 .Ss Mouse commands
@@ -215,6 +236,10 @@ These environment variables are used by
 .It Ev XDG_RUNTIME_DIR
 A directory where temporary user files, such as the Wayland socket,
 are stored.
+.It Ev XDG_CONFIG_HOME
+A directory containing user configuration files; dwl looks for
+.Pa dwl/dwl.cfg
+inside it.
 .It Ev XDG_CONFIG_DIR
 A directory containing configuration of various programs and
 libraries, including libxkbcommon.
