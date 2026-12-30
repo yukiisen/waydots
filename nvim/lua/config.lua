@@ -51,7 +51,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
 local fzf = require("fzf-lua")
 
 vim.keymap.set("n", "f", fzf.files, { silent = true })
-vim.keymap.set("n", "gf", fzf.git_files, { silent = true })
 
 vim.keymap.set("n", "Fg", fzf.live_grep, { silent = true })
 vim.keymap.set("n", "Fb", fzf.buffers, { silent = true })

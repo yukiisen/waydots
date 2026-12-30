@@ -10,5 +10,7 @@ foot --server &
 tmux new -ds bg
 tmux new -ds main
 
-rm -r ~/tmp/
-mkdir ~/tmp/
+# rm -r ~/tmp/
+# mkdir ~/tmp/
+
+pgrep gnome-keyring-daemon || gnome-keyring-daemon --start --components=secrets
